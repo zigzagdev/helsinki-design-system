@@ -35,20 +35,28 @@ export type RadioButtonProps = MergeAndOverrideProps<
   }
 >;
 
-export const RadioButton = ({
-  checked = false,
-  className = '',
-  disabled = false,
-  helperText,
-  id,
-  label,
-  onChange = () => null,
-  style,
-  value,
-  ref,
-  'aria-describedby': customAriaDescribedBy,
-  ...rest
-}: RadioButtonProps) => {
+export const RadioButton = (props: RadioButtonProps) => {
+  const {
+    checked,
+    className = '',
+    disabled = false,
+    helperText,
+    id,
+    label,
+    onChange = () => null,
+    style,
+    value,
+    ref,
+    'aria-describedby': customAriaDescribedBy,
+    ...rest
+  } = props;
+  /**
+   * The radio button is controlled when the `checked` prop is given, even if its value is `undefined`.
+   * `undefined` is treated as `false` to keep `checked={state === value}` style usage controlled from the first render.
+   * When `checked` is not given at all, the radio button is uncontrolled and `defaultChecked` can be used.
+   */
+  const isControlled = Object.prototype.hasOwnProperty.call(props, 'checked');
+  const checkedProps = isControlled ? { checked: checked ?? false } : {};
   if (label && typeof label !== 'string' && typeof label !== 'number') {
     // eslint-disable-next-line no-console
     console.warn(
@@ -68,7 +76,7 @@ export const RadioButton = ({
         value={value}
         type="radio"
         disabled={disabled}
-        checked={checked}
+        {...checkedProps}
         aria-describedby={ariaDescribedBy}
         {...rest}
       />
